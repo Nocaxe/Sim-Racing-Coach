@@ -1,0 +1,15 @@
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: simcoach
+    environment:
+      POSTGRES_PASSWORD: simcoach
+      POSTGRES_USER: postgres
+      POSTGRES_DB: simcoach
+    ports:
+      - "5432:5432"
+    volumes:
+      - timescale_data:/var/lib/postgresql/data
+
+volumes:
+  timescale_data:
