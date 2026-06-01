@@ -1,18 +1,15 @@
 import asyncio
 import uuid
 import os
-from datetime import datetime, timezone
 from dotenv import load_dotenv
-import asyncpg
 
-from .dr2_parser import parse_dr2_packet, DR2_PACKET_SIZE
+from .dr2_parser import parse_dr2_packet
 from .f1_parser import F1Parser
 from db.writer import create_pool, insert_frame
 
 load_dotenv()
 
-DR2_PORT = 20779
-F1_PORT  = 20779
+PORT = 20779
 
 
 class DR2Protocol(asyncio.DatagramProtocol):
@@ -49,18 +46,20 @@ async def run():
     loop = asyncio.get_event_loop()
     dr2_session_id = str(uuid.uuid4())
 
-    # Start both listeners concurrently
+    # Comment out the inactive game listener
     await loop.create_datagram_endpoint(
         lambda: DR2Protocol(pool, dr2_session_id),
-        local_addr=('127.0.0.1', DR2_PORT)
+        local_addr=('127.0.0.1', PORT)
     )
+    print(f"Listening for DR2.0 on port {PORT}")
+    
     await loop.create_datagram_endpoint(
         lambda: F1Protocol(pool),
-        local_addr=('127.0.0.1', F1_PORT)
+        local_addr=('127.0.0.1', PORT)
     )
-
-    print(f"Listening for DR2.0 on port {DR2_PORT}")
-    print(f"Listening for F1 26 on port {F1_PORT}")
+    print(f"Listening for F1 26 on port {PORT}")
+    
+    
     await asyncio.sleep(86400)  # Keep running for 24 hours
 
 
